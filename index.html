@@ -1,0 +1,1942 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Medical Records Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.5px; }
+    html, body { height: 100%; margin: 0; padding: 0; background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 50%, #f0fdf4 100%); }
+    .app-wrapper { height: 100%; width: 100%; display: flex; flex-direction: column; background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 50%, #f0fdf4 100%); overflow-x: hidden; }
+    .profile-badge { display: inline-flex; align-items: center; gap: 4px; padding: 8px 16px; background: linear-gradient(135deg, #ccfbf1 0%, #d1fae5 100%); color: #0f766e; border-radius: 20px; font-size: 11px; font-weight: 600; margin-right: 6px; margin-bottom: 6px; letter-spacing: 0.5px; text-transform: uppercase; border: 1px solid #5eead4; }
+    @media (min-width: 768px) {
+        .profile-badge { padding: 10px 18px; font-size: 12px; margin-right: 8px; margin-bottom: 8px; }
+    }
+    .classic-header { background: linear-gradient(135deg, #0f766e 0%, #115e59 50%, #134e4a 100%); border-bottom: 3px solid #14b8a6; }
+    .card-shadow { box-shadow: 0 4px 12px rgba(15, 118, 110, 0.05); }
+    .btn-primary { background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); color: #ffffff; border: 2px solid #0f766e; transition: all 0.3s ease; font-weight: 600; letter-spacing: 0.3px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary:hover { background: linear-gradient(135deg, #115e59 0%, #134e4a 100%); border-color: #134e4a; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3); }
+    .btn-emergency { background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); color: white; border: 2px solid #e11d48; transition: all 0.3s ease; font-weight: 600; letter-spacing: 0.3px; animation: pulse-emergency 2s infinite; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-emergency:hover { background: linear-gradient(135deg, #be123c 0%, #9f1239 100%); border-color: #9f1239; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(225, 29, 72, 0.4); }
+    @keyframes pulse-emergency { 0%, 100% { opacity: 1; } 50% { opacity: 0.85; } }
+    .input-field { border: 2px solid #5eead4; border-radius: 8px; padding: 12px 14px; font-size: 14px; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.95); font-family: 'Inter', sans-serif; }
+    @media (min-width: 768px) { .input-field { padding: 14px 16px; } }
+    .input-field:focus { outline: none; border-color: #0f766e; background: #ffffff; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1); }
+    .section-divider { border-top: 2px solid #5eead4; }
+    .record-badge { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; background: linear-gradient(135deg, #ccfbf1 0%, #d1fae5 100%); color: #0f766e; border-radius: 20px; font-size: 10px; font-weight: 600; margin-right: 6px; margin-bottom: 6px; letter-spacing: 0.5px; text-transform: uppercase; }
+    @media (min-width: 768px) { .record-badge { padding: 8px 14px; font-size: 11px; margin-right: 8px; margin-bottom: 8px; } }
+    .ornamental-divider { height: 2px; background: linear-gradient(to right, transparent 0%, #5eead4 50%, transparent 100%); margin: 1.5rem 0; }
+    @media (min-width: 768px) { .ornamental-divider { margin: 2rem 0; } }
+    .fade-in { animation: fadeIn 0.6s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+    .accent-gold { color: #14b8a6; }
+    .text-elegant { color: #0f766e; }
+    .bg-cream { background: rgba(255, 255, 255, 0.98); }
+    .border-gold { border-color: #5eead4; }
+    
+    /* Fluid Biometric Scanner Elements */
+    .biometric-scanner { 
+        width: clamp(90px, 25vw, 120px); 
+        height: clamp(90px, 25vw, 120px); 
+        border: 3px dashed #14b8a6; 
+        border-radius: 50%; 
+        display: flex; align-items: center; justify-content: center; 
+        cursor: pointer; transition: all 0.3s ease; 
+        margin: 0 auto; 
+        background: rgba(20, 184, 166, 0.05); 
+    }
+    .biometric-scanner:hover { border-color: #0f766e; box-shadow: 0 0 20px rgba(20, 184, 166, 0.3); transform: scale(1.05); }
+    .biometric-scanner.scanning { animation: biometric-pulse 1.5s infinite; border-color: #0f766e; }
+    @keyframes biometric-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.4); } 50% { box-shadow: 0 0 0 15px rgba(15, 118, 110, 0); } }
+    
+    .fingerprint-scanner-large { 
+        width: clamp(140px, 45vw, 200px); 
+        height: clamp(140px, 45vw, 200px); 
+        border: 4px solid #14b8a6; border-radius: 50%; 
+        display: flex; align-items: center; justify-content: center; 
+        cursor: pointer; transition: all 0.4s ease; margin: 0 auto; 
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(15, 118, 110, 0.05) 100%); 
+        position: relative; box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4); 
+    }
+    .fingerprint-scanner-large:hover { border-color: #0f766e; box-shadow: 0 0 30px rgba(15, 118, 110, 0.4); transform: scale(1.08); }
+    .fingerprint-scanner-large.scanning { animation: fingerprint-large-pulse 1.5s infinite; border-color: #0f766e; }
+    .fingerprint-scanner-large.verified { border-color: #10b981; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%); box-shadow: 0 0 30px rgba(16, 185, 129, 0.4); }
+    .fingerprint-scanner-large.failed { border-color: #ef4444; background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(185, 28, 28, 0.05) 100%); box-shadow: 0 0 30px rgba(239, 68, 68, 0.4); }
+    @keyframes fingerprint-large-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.7); } 50% { box-shadow: 0 0 0 30px rgba(15, 118, 110, 0); } }
+    
+    .fingerprint-icon { font-size: clamp(40px, 15vw, 80px); animation: fingerprint-bounce 2s infinite; }
+    .fingerprint-icon svg { width: clamp(48px, 15vw, 72px); height: clamp(48px, 15vw, 72px); }
+    @keyframes fingerprint-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .fingerprint-scanner-large.scanning .fingerprint-icon { animation: fingerprint-pulse-icon 1.5s infinite; }
+    @keyframes fingerprint-pulse-icon { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    
+    /* Fluid OTP Input Styles */
+    .otp-input { 
+        width: clamp(35px, 10vw, 50px); 
+        height: clamp(45px, 12vw, 60px); 
+        font-size: clamp(18px, 5vw, 28px); 
+        font-weight: 700; text-align: center; border: 2px solid #5eead4; 
+        border-radius: 8px; background: rgba(255, 255, 255, 0.95); 
+        color: #0f766e; transition: all 0.3s ease; font-family: 'Space Grotesk', serif; 
+    }
+    .otp-input:focus { outline: none; border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2); background: #ffffff; }
+    .otp-input::-webkit-outer-spin-button, .otp-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    
+    .emergency-badge { background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); color: white; padding: 10px 16px; border-radius: 8px; font-weight: 600; text-align: center; letter-spacing: 0.5px; text-transform: uppercase; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;}
+    @media (min-width: 768px) { .emergency-badge { padding: 12px 20px; font-size: 12px; } }
+    .medicine-card { background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(204,251,241,0.4) 100%); border: 2px solid #99f6e4; border-radius: 8px; padding: 12px; cursor: pointer; transition: all 0.3s ease; margin-bottom: 12px; }
+    @media (min-width: 768px) { .medicine-card { padding: 16px; } }
+    .medicine-card:hover { border-color: #0f766e; box-shadow: 0 4px 16px rgba(15, 118, 110, 0.15); transform: translateX(4px); background: linear-gradient(135deg, #ffffff 0%, #ccfbf1 100%); }
+    .timing-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: linear-gradient(135deg, #ccfbf1 0%, #d1fae5 100%); color: #0f766e; border-radius: 6px; font-size: 9px; font-weight: 600; margin-right: 4px; margin-top: 6px; text-transform: uppercase; }
+    @media (min-width: 768px) { .timing-badge { padding: 6px 12px; font-size: 10px; margin-right: 6px; margin-top: 8px; } }
+    .voice-btn { background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); color: #ffffff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px; }
+    @media (min-width: 768px) { .voice-btn { padding: 8px 16px; font-size: 12px; } }
+    .voice-btn:hover { box-shadow: 0 2px 12px rgba(15, 118, 110, 0.3); transform: translateY(-2px); }
+    .voice-btn.playing { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); color: #ffffff; }
+    
+    .search-results-container { max-height: 60vh; overflow-y: auto; padding-right: 4px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center; z-index: 50; backdrop-filter: blur(4px); padding: 1rem; }
+    .modal-content { background: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(240,253,250,0.95) 100%); border: 2px solid #5eead4; border-radius: 12px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(15, 118, 110, 0.2); }
+    .modal-header { background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); color: #ffffff; padding: 16px 20px; border-bottom: 2px solid #5eead4; font-size: 18px; font-weight: 600; border-radius: 10px 10px 0 0; display: flex; align-items: center; gap: 8px; }
+    @media (min-width: 768px) { .modal-header { padding: 24px; font-size: 22px; } }
+    .modal-body { padding: 16px; }
+    @media (min-width: 768px) { .modal-body { padding: 24px; } }
+    .close-btn { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; }
+    @media (min-width: 768px) { .close-btn { width: 32px; height: 32px; font-size: 18px; } }
+    .close-btn:hover { background: linear-gradient(135deg, #be123c 0%, #9f1239 100%); transform: translateY(-50%) scale(1.1); }
+    
+    .emergency-quick-info { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
+    @media (min-width: 640px) { .emergency-quick-info { grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; } }
+    .quick-info-card { background: linear-gradient(135deg, #ccfbf1 0%, #d1fae5 100%); padding: 12px; border-left: 4px solid #14b8a6; border-radius: 8px; }
+    @media (min-width: 768px) { .quick-info-card { padding: 16px; } }
+    .quick-info-label { font-size: 10px; font-weight: 600; color: #0f766e; text-transform: uppercase; letter-spacing: 0.5px; }
+    @media (min-width: 768px) { .quick-info-label { font-size: 11px; } }
+    .quick-info-value { font-size: 14px; font-weight: 600; color: #0f766e; margin-top: 4px; }
+    @media (min-width: 768px) { .quick-info-value { font-size: 16px; margin-top: 6px; } }
+    
+    .blood-group-badge { display: inline-flex; width: 50px; height: 50px; background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%); color: white; border-radius: 50%; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; border: 3px solid #0f766e; }
+    @media (min-width: 768px) { .blood-group-badge { width: 60px; height: 60px; font-size: 24px; } }
+    .allergy-warning { background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border: 2px solid #e11d48; padding: 12px; border-radius: 8px; margin-bottom: 12px; color: #be123c; }
+    @media (min-width: 768px) { .allergy-warning { padding: 16px; margin-bottom: 16px; } }
+    .current-op-badge { background: linear-gradient(135deg, #fff7ed 0%, #ffe4e6 100%); border: 2px solid #f43f5e; padding: 12px; border-radius: 8px; margin-bottom: 12px; color: #e11d48; font-weight: 600; }
+    
+    /* Utility SVGs styling */
+    .icon-sm { width: 16px; height: 16px; }
+    .icon-md { width: 20px; height: 20px; }
+    .icon-lg { width: 24px; height: 24px; }
+    .icon-xl { width: 32px; height: 32px; }
+  </style>
+ </head>
+ <body>
+  <div class="app-wrapper bg-gradient-to-b from-slate-50 to-white">
+   <!-- Splash Logo Page -->
+   <div id="splashScreen" class="fixed inset-0 bg-gradient-to-br from-slate-900 via-teal-900 to-emerald-950 flex items-center justify-center z-50 fade-in transition-opacity duration-500">
+    <div class="text-center px-4">
+     <div class="mb-8 md:mb-12">
+      <p class="text-teal-300 text-xs md:text-sm tracking-widest uppercase mb-4 md:mb-6 font-semibold">Secure Healthcare Portal</p>
+      <div class="flex justify-center mb-6 md:mb-8 drop-shadow-lg text-emerald-400">
+       <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 md:w-24 md:h-24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>
+       </svg>
+      </div>
+      <div class="w-16 md:w-24 h-1 bg-gradient-to-r from-emerald-400 to-teal-400 mx-auto rounded-full mb-6 md:mb-8"></div>
+     </div>
+     <h1 class="text-4xl md:text-6xl font-bold text-white mb-2" style="letter-spacing: 2px;">MediCare</h1>
+     <p class="text-xl md:text-2xl text-teal-200 mb-4" style="font-weight: 400; letter-spacing: 1px;">Records Portal</p>
+     <p class="text-teal-300 text-xs md:text-sm tracking-widest mt-6 md:mt-8 font-semibold">Biometric Authentication • Secure Access • Your Health First</p>
+     <div class="mt-8 md:mt-12 flex justify-center gap-2">
+      <div class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></div>
+      <div class="w-2 h-2 rounded-full bg-teal-300 animate-pulse" style="animation-delay: 0.2s;"></div>
+      <div class="w-2 h-2 rounded-full bg-teal-200 animate-pulse" style="animation-delay: 0.4s;"></div>
+     </div>
+    </div>
+   </div>
+
+   <!-- Header -->
+   <header class="classic-header text-teal-50 p-4 sm:p-6 md:p-8">
+    <div class="max-w-6xl mx-auto">
+     <div class="flex flex-col md:flex-row items-center md:items-start gap-3 md:gap-4 text-center md:text-left mb-2 md:mb-3">
+      <div class="text-teal-100 bg-teal-800/50 p-2 rounded-lg border border-teal-400/30 inline-flex items-center justify-center">
+       <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 md:w-9 md:h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>
+       </svg>
+      </div>
+      <div>
+       <p class="text-[10px] md:text-xs tracking-widest text-teal-200 uppercase mt-1 md:mt-0">Advanced Medical Care</p>
+       <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-teal-50 mt-1 md:mt-0" style="letter-spacing: -0.5px;">Medical Records Portal</h1>
+      </div>
+     </div>
+     <p class="text-teal-100 text-xs md:text-sm mt-2 md:ml-[3.75rem] text-center md:text-left" style="font-style: italic;">Secure biometric access to your complete health documentation</p>
+    </div>
+   </header>
+
+   <!-- Main Content -->
+   <main class="flex-1 overflow-auto p-4 sm:p-6">
+    <div class="max-w-6xl mx-auto">
+     <!-- Language Selector & Demo Banner -->
+     <div class="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center mb-6 gap-3 sm:gap-4">
+      <div class="bg-emerald-50 border border-emerald-300 rounded-sm p-3 md:p-4 flex-1 text-center flex items-center justify-center gap-2">
+       <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+       <p class="text-emerald-900 font-medium text-xs md:text-sm">Demo Version with Biometric Authentication — For Demonstration Purposes Only</p>
+      </div>
+      <div class="bg-cream rounded-sm card-shadow p-2 md:p-3 flex justify-center">
+       <select id="languageSelect" class="px-3 py-1.5 md:px-4 md:py-2 border border-teal-200 rounded-sm focus:outline-none focus:border-teal-700 cursor-pointer text-xs md:text-sm font-medium bg-cream text-elegant"> <option value="en">English</option> <option value="hi">हिंदी</option> <option value="es">Español</option> <option value="fr">Français</option> </select>
+      </div>
+     </div>
+
+     <!-- Personal Details & Biometric Verification Section -->
+     <div id="biometricVerificationSection" class="hidden fade-in">
+      <div class="grid lg:grid-cols-2 gap-6 lg:gap-8">
+       <!-- Personal Details Form -->
+       <div class="bg-cream rounded-sm card-shadow p-5 md:p-8 border border-teal-100">
+        <h2 class="text-2xl md:text-3xl font-semibold text-elegant mb-2">Patient Information</h2>
+        <div class="ornamental-divider opacity-30" style="width: 40px;"></div>
+        <p class="text-slate-700 text-xs md:text-sm mb-6">Your registered information</p>
+        <form id="detailsForm" class="space-y-4">
+         <div><label class="block text-xs md:text-sm font-medium text-elegant mb-1.5 md:mb-2">Full Name</label> <input type="text" id="detailsFullName" class="input-field w-full" placeholder="John Doe" readonly>
+         </div>
+         <div><label class="block text-xs md:text-sm font-medium text-elegant mb-1.5 md:mb-2">Date of Birth</label> <input type="text" id="detailsDOB" class="input-field w-full" placeholder="15/05/1979" readonly>
+         </div>
+         <div><label class="block text-xs md:text-sm font-medium text-elegant mb-1.5 md:mb-2">Patient ID</label> <input type="text" id="detailsPatientId" class="input-field w-full" placeholder="PAT001234" readonly>
+         </div>
+         <div><label class="block text-xs md:text-sm font-medium text-elegant mb-1.5 md:mb-2">Email Address</label> <input type="email" id="detailsEmail" class="input-field w-full" placeholder="john.doe@email.com" readonly>
+         </div>
+         <div><label class="block text-xs md:text-sm font-medium text-elegant mb-1.5 md:mb-2">Phone Number</label> <input type="tel" id="detailsPhone" class="input-field w-full" placeholder="9876543210" readonly>
+         </div>
+         <div class="bg-teal-50 border border-teal-200 rounded-sm p-3 md:p-4 mt-6 flex items-start gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon-md text-teal-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p class="text-xs md:text-sm text-teal-900"><strong>Next Step:</strong> Place your finger on the scanner to verify your identity</p>
+         </div>
+        </form>
+       </div>
+
+       <!-- Biometric Fingerprint Scanner -->
+       <div class="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-sm p-5 md:p-8 border-2 border-teal-200 card-shadow flex flex-col justify-center items-center">
+        <div class="w-full text-left">
+            <h3 class="text-xl md:text-2xl font-semibold text-elegant mb-2">Fingerprint Verification</h3>
+            <div class="ornamental-divider opacity-30" style="width: 40px;"></div>
+            <p class="text-slate-700 text-xs md:text-sm mb-8 md:mb-12">Touch the scanner to verify your identity</p>
+        </div>
+        <div class="flex flex-col items-center w-full">
+         <!-- Fingerprint Scanner Circle -->
+         <div id="fingerprintScanner" class="fingerprint-scanner-large" onclick="verifyFingerprint()">
+          <div class="fingerprint-icon flex justify-center items-center text-teal-600">
+           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+           </svg>
+          </div>
+         </div>
+         <p class="text-center text-xs md:text-sm text-slate-600 mt-6 md:mt-8 font-semibold">Click to scan fingerprint</p>
+         <!-- Verification Status -->
+         <div id="verificationStatus" class="hidden mt-6 md:mt-8 text-center w-full">
+          <div class="flex justify-center mb-3 md:mb-4 text-emerald-500" id="statusIcon">
+           <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 md:w-16 md:h-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          </div>
+          <p id="statusText" class="text-base md:text-lg font-semibold text-emerald-700 mb-4 md:mb-6">Fingerprint Verified!</p>
+          <button type="button" class="btn-primary w-full py-3 rounded-sm uppercase tracking-wide text-sm md:text-base" onclick="proceedToOTP()">Continue to OTP</button>
+         </div>
+         <!-- Attempt Counter -->
+         <p id="attemptCounter" class="text-[10px] md:text-xs text-slate-600 mt-8 md:mt-12 text-center flex items-center justify-center gap-1"></p>
+        </div>
+       </div>
+      </div>
+     </div>
+
+     <!-- OTP Verification Section -->
+     <div id="otpVerificationSection" class="hidden fade-in">
+      <div class="grid lg:grid-cols-2 gap-6 lg:gap-8">
+       <!-- OTP Info -->
+       <div class="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-sm card-shadow p-5 md:p-8 border border-teal-200">
+        <h3 class="text-2xl md:text-3xl font-semibold text-elegant mb-2 md:mb-4">OTP Verification</h3>
+        <div class="ornamental-divider opacity-30" style="width: 40px;"></div>
+        <div class="space-y-3 md:space-y-4">
+         <div class="bg-white p-3 md:p-4 rounded-sm border border-teal-200 flex flex-col sm:flex-row justify-between sm:items-center">
+          <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase mb-1 sm:mb-0">OTP Sent To</p>
+          <p class="text-base md:text-lg font-semibold text-elegant" id="otpEmailDisplay">john****@email.com</p>
+         </div>
+         <div class="bg-white p-3 md:p-4 rounded-sm border border-teal-200 flex flex-col sm:flex-row justify-between sm:items-center">
+          <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase mb-1 sm:mb-0">Valid For</p>
+          <p class="text-base md:text-lg font-semibold text-elegant">10 Minutes</p>
+         </div>
+         <div class="bg-teal-50 border border-teal-200 rounded-sm p-3 md:p-4">
+          <p class="text-xs md:text-sm text-teal-900 flex flex-col sm:flex-row sm:items-center sm:gap-2">
+            <span class="flex items-center gap-1"><svg xmlns="http://www.w3.org/2000/svg" class="icon-sm text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Fingerprint verified</span>
+            <span class="hidden sm:inline text-teal-300">•</span>
+            <span class="flex items-center gap-1 mt-1 sm:mt-0"><svg xmlns="http://www.w3.org/2000/svg" class="icon-sm text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Email OTP sent</span>
+          </p>
+         </div>
+        </div>
+       </div>
+
+       <!-- OTP Input Form -->
+       <div class="bg-cream rounded-sm card-shadow p-5 md:p-8 border border-teal-100">
+        <h2 class="text-2xl md:text-3xl font-semibold text-elegant mb-2">Enter OTP</h2>
+        <div class="ornamental-divider opacity-30" style="width: 40px;"></div>
+        <p class="text-slate-700 text-xs md:text-sm mb-6">Check your email and enter the 6-digit code below</p>
+        <form id="otpForm" class="space-y-5 md:space-y-6">
+         <div>
+          <label class="block text-xs md:text-sm font-medium text-elegant mb-3 text-center sm:text-left">One-Time Password</label>
+          <div class="flex gap-1.5 sm:gap-2 justify-center sm:justify-start">
+           <input type="text" maxlength="1" class="otp-input" id="otp1" onkeyup="moveToNext(this, 'otp2')">
+           <input type="text" maxlength="1" class="otp-input" id="otp2" onkeyup="moveToNext(this, 'otp3')">
+           <input type="text" maxlength="1" class="otp-input" id="otp3" onkeyup="moveToNext(this, 'otp4')">
+           <input type="text" maxlength="1" class="otp-input" id="otp4" onkeyup="moveToNext(this, 'otp5')">
+           <input type="text" maxlength="1" class="otp-input" id="otp5" onkeyup="moveToNext(this, 'otp6')">
+           <input type="text" maxlength="1" class="otp-input" id="otp6" onkeyup="moveToNext(this, null)">
+          </div>
+         </div>
+         <div id="otpError" class="hidden bg-red-50 border-l-4 border-red-600 p-3 rounded-sm text-red-800 text-xs md:text-sm flex items-center gap-2"></div>
+         <div class="flex flex-col gap-3">
+             <button type="submit" class="btn-primary w-full py-3 rounded-sm uppercase tracking-wide text-sm md:text-base" onclick="verifyOTP(event)">Verify OTP &amp; Access Records</button>
+             <button type="button" class="btn-primary w-full py-3 rounded-sm uppercase tracking-wide opacity-75 text-sm md:text-base" onclick="resendOTP()">Resend OTP</button>
+         </div>
+        </form>
+       </div>
+      </div>
+     </div>
+
+     <!-- Login Section (Initially Visible) -->
+     <div id="loginSection" class="fade-in hidden">
+      <div class="grid lg:grid-cols-2 gap-6 lg:gap-8">
+       <!-- Login Form -->
+       <div class="bg-cream rounded-sm card-shadow p-5 md:p-8 border border-teal-100">
+        <h2 class="text-2xl md:text-3xl font-semibold text-elegant mb-2">Patient Login</h2>
+        <div class="ornamental-divider opacity-30" style="width: 40px;"></div>
+        <p class="text-slate-700 text-xs md:text-sm mb-4 md:mb-6">Choose your authentication method</p>
+
+        <!-- Tab Buttons -->
+        <div class="grid grid-cols-3 gap-1 sm:gap-2 mb-6">
+         <button onclick="switchTab('standard')" id="tabStandard" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 sm:py-2.5 px-1 sm:px-3 rounded-sm font-medium text-[10px] sm:text-xs md:text-sm transition bg-cream border-2 border-teal-200 text-elegant hover:border-teal-400"> 
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Standard 
+         </button>
+         <button onclick="switchTab('biometric')" id="tabBiometric" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 sm:py-2.5 px-1 sm:px-3 rounded-sm font-medium text-[10px] sm:text-xs md:text-sm transition bg-cream border-2 border-teal-200 text-elegant hover:border-teal-400"> 
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+          Biometric 
+         </button>
+         <button onclick="switchTab('emergency')" id="tabEmergency" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 sm:py-2.5 px-1 sm:px-3 rounded-sm font-medium text-[10px] sm:text-xs md:text-sm transition bg-cream border-2 border-teal-200 text-elegant hover:border-teal-400"> 
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          Emergency 
+         </button>
+        </div>
+
+        <!-- Standard Login Tab -->
+        <div id="standardTab" class="active-tab">
+         <form id="loginForm" class="space-y-4">
+          <div id="errorMessage" class="hidden bg-red-50 border-l-4 border-red-600 p-3 md:p-4 rounded-sm text-red-800 text-xs md:text-sm flex items-center gap-2"></div>
+          <div>
+           <label class="block text-xs md:text-sm font-medium text-elegant mb-1.5 md:mb-2">Hospital Name</label>
+           <div class="relative">
+            <input type="text" id="hospitalName" class="input-field w-full pl-10" placeholder="Search hospitals..." required>
+            <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-1/2 -translate-y-1/2 icon-md text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <div id="hospitalDropdown" class="hidden absolute top-full left-0 right-0 bg-cream border border-teal-200 rounded-sm mt-1 shadow-md z-10 max-h-48 overflow-y-auto">
+            </div>
+           </div>
+          </div>
+          <div>
+           <label class="block text-xs md:text-sm font-medium text-elegant mb-1.5 md:mb-2">Patient ID or Phone Number</label> 
+           <input type="text" id="patientId" class="input-field w-full" placeholder="e.g., PAT001234 or 9876543210" required>
+          </div>
+          <div>
+           <label class="block text-xs md:text-sm font-medium text-elegant mb-1.5 md:mb-2">Password</label> 
+           <input type="password" id="password" class="input-field w-full" placeholder="Enter your secure password" required>
+          </div>
+          <button type="submit" class="btn-primary w-full py-3 rounded-sm mt-4 md:mt-6 uppercase tracking-wide text-sm md:text-base">Access Records</button>
+         </form>
+        </div>
+
+        <!-- Biometric Login Tab -->
+        <div id="biometricTab" class="hidden">
+         <form id="biometricForm" class="space-y-4">
+          <div>
+           <label class="block text-xs md:text-sm font-medium text-elegant mb-1.5 md:mb-2">Hospital Name</label>
+           <div class="relative">
+            <input type="text" id="hospitalNameBio" class="input-field w-full pl-10" placeholder="Search hospitals..." required>
+            <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-1/2 -translate-y-1/2 icon-md text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <div id="hospitalDropdownBio" class="hidden absolute top-full left-0 right-0 bg-cream border border-teal-200 rounded-sm mt-1 shadow-md z-10 max-h-48 overflow-y-auto">
+            </div>
+           </div>
+          </div>
+          <div id="bioScanContainer" class="text-center py-6 md:py-8">
+           <p class="text-xs md:text-sm text-slate-600 mb-4 md:mb-6">Click the fingerprint to authenticate</p>
+           <div class="biometric-scanner" onclick="authenticateBiometric()" id="bioScanner">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-teal-600 w-10 h-10 md:w-12 md:h-12">
+             <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+            </svg>
+           </div>
+           <p class="text-[10px] md:text-xs text-slate-500 mt-4">Fingerprint Recognition</p>
+          </div>
+          <button type="button" class="btn-primary w-full py-3 rounded-sm uppercase tracking-wide text-sm md:text-base" id="bioSubmitBtn" style="display:none;" onclick="completeBioAuth()">Complete Authentication</button>
+         </form>
+        </div>
+
+        <!-- Emergency Access Tab -->
+        <div id="emergencyTab" class="hidden">
+         <div class="bg-red-50 border-2 border-red-300 p-4 md:p-6 rounded-sm mb-4 md:mb-6 flex items-start gap-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon-xl text-red-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <div>
+            <p class="text-xs md:text-sm font-semibold text-red-900 mb-1 md:mb-2">Emergency Access Mode</p>
+            <p class="text-[10px] md:text-xs text-red-800">In medical emergencies, critical information is available with minimal authentication. Healthcare providers can access vital data to assist you immediately.</p>
+          </div>
+         </div>
+         <form id="emergencyForm" class="space-y-4">
+          <div>
+           <label class="block text-xs md:text-sm font-medium text-elegant mb-1.5 md:mb-2">Phone Number or Patient ID</label> <input type="text" id="emergencyPatientId" class="input-field w-full" placeholder="e.g., 9876543210 or PAT001234" required>
+          </div>
+          <div>
+           <label class="block text-xs md:text-sm font-medium text-elegant mb-1.5 md:mb-2">Confirm Last 4 Digits of Aadhar</label> <input type="text" id="emergencyAadhar" class="input-field w-full" placeholder="e.g., 5678" maxlength="4" required>
+          </div>
+          <button type="submit" class="btn-emergency w-full py-3 rounded-sm mt-4 md:mt-6 uppercase tracking-wide text-sm md:text-base">Access Emergency Data</button>
+         </form>
+        </div>
+        <p class="text-[10px] md:text-xs text-slate-600 mt-4 md:mt-6 text-center">Demo: Any hospital • PAT001 • demo123</p>
+       </div>
+
+       <!-- Features Box -->
+       <div class="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-xl p-5 md:p-8 border-2 border-teal-100 flex flex-col justify-center">
+        <h3 class="text-lg md:text-xl font-bold text-teal-900 mb-4 md:mb-6 flex items-center gap-2">
+            Advanced Features 
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </h3>
+        <div class="space-y-3 md:space-y-4">
+         <div class="flex gap-3 items-center md:items-start">
+          <div class="text-teal-600 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+          </div>
+          <div>
+           <h4 class="font-bold text-slate-800 text-sm md:text-base">Biometric Auth</h4>
+           <p class="text-xs md:text-sm text-slate-600">Fingerprint-based secure access</p>
+          </div>
+         </div>
+         <div class="flex gap-3 items-center md:items-start">
+          <div class="text-teal-600 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </div>
+          <div>
+           <h4 class="font-bold text-slate-800 text-sm md:text-base">Emergency Access</h4>
+           <p class="text-xs md:text-sm text-slate-600">Quick critical data in emergencies</p>
+          </div>
+         </div>
+         <div class="flex gap-3 items-center md:items-start">
+          <div class="text-teal-600 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </div>
+          <div>
+           <h4 class="font-bold text-slate-800 text-sm md:text-base">Smart Search</h4>
+           <p class="text-xs md:text-sm text-slate-600">Find specific medical details instantly</p>
+          </div>
+         </div>
+         <div class="flex gap-3 items-center md:items-start">
+          <div class="text-teal-600 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </div>
+          <div>
+           <h4 class="font-bold text-slate-800 text-sm md:text-base">AI Voice Read</h4>
+           <p class="text-xs md:text-sm text-slate-600">Listen to descriptions in multiple languages</p>
+          </div>
+         </div>
+         <div class="flex gap-3 items-center md:items-start">
+          <div class="text-teal-600 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+          </div>
+          <div>
+           <h4 class="font-bold text-slate-800 text-sm md:text-base">Medicine Details</h4>
+           <p class="text-xs md:text-sm text-slate-600">Purpose, timing, and doctor recommendations</p>
+          </div>
+         </div>
+         <div class="flex gap-3 items-center md:items-start">
+          <div class="text-teal-600 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"/></svg>
+          </div>
+          <div>
+           <h4 class="font-bold text-slate-800 text-sm md:text-base">Complete Records</h4>
+           <p class="text-xs md:text-sm text-slate-600">All your medical history in one place</p>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+
+     <!-- Records Section (Hidden Initially) -->
+     <div id="recordsSection" class="hidden fade-in">
+      <!-- Patient Info Header -->
+      <div class="bg-cream rounded-sm card-shadow p-5 md:p-8 mb-4 md:mb-6 border border-teal-100">
+       <div class="flex flex-col md:flex-row justify-between items-center md:items-start gap-4 md:gap-6 mb-2 md:mb-4 text-center md:text-left">
+        <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start flex-1">
+         <div class="flex-shrink-0">
+          <div class="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-teal-100 to-emerald-200 flex items-center justify-center text-teal-700 shadow-md border-2 border-teal-300">
+           <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 md:w-12 md:h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+         </div>
+         <div class="flex-1 mt-2 sm:mt-0">
+          <h2 class="text-2xl md:text-3xl font-bold text-elegant" id="patientName">John Doe</h2>
+          <p class="text-slate-600 text-xs md:text-sm mt-1 sm:mt-3" id="patientInfo">Patient ID: PAT001 | Phone: 9876543210</p>
+          <p class="text-slate-600 text-xs md:text-sm" id="hospitalInfo">Hospital: City Medical Center</p>
+         </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto justify-center mt-2 md:mt-0">
+         <button onclick="openSearch()" class="btn-primary px-6 py-2.5 md:py-2 rounded-sm font-medium w-full sm:w-auto h-fit uppercase tracking-wide text-xs md:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            Search
+         </button>
+         <button onclick="logout()" class="btn-primary px-6 py-2.5 md:py-2 rounded-sm font-medium w-full sm:w-auto h-fit uppercase tracking-wide text-xs md:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            Logout
+         </button>
+        </div>
+       </div>
+      </div>
+
+      <!-- Records Grid -->
+      <div class="grid lg:grid-cols-2 gap-4 md:gap-6">
+       <!-- Doctor Information -->
+       <div class="bg-cream rounded-sm card-shadow p-5 md:p-6 hover:shadow-md transition border border-teal-100">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="text-teal-600 bg-teal-50 p-2 rounded-lg">
+             <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+         </div>
+         <h3 class="text-lg md:text-xl font-bold text-elegant">Doctor Information</h3>
+        </div>
+        <div class="space-y-3">
+         <div>
+          <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase tracking-wide">Primary Doctor</p>
+          <div class="flex justify-between items-center mt-0.5 md:mt-1">
+              <p class="text-base md:text-lg font-bold text-elegant">Dr. Raj Kumar</p>
+              <span class="text-[10px] md:text-xs bg-teal-100 text-teal-800 px-2 py-1 rounded-md font-medium border border-teal-200">Last Visit: Mar 20, 2024</span>
+          </div>
+          <p class="text-xs md:text-sm text-slate-600 mt-1">MD, Internal Medicine</p>
+         </div>
+         <div class="ornamental-divider opacity-20" style="margin: 0.75rem 0;"></div>
+         <div>
+          <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase tracking-wide">Specialist</p>
+          <div class="flex justify-between items-center mt-0.5 md:mt-1">
+              <p class="text-base md:text-lg font-bold text-elegant">Dr. Priya Singh</p>
+              <span class="text-[10px] md:text-xs bg-teal-100 text-teal-800 px-2 py-1 rounded-md font-medium border border-teal-200">Last Visit: Feb 12, 2024</span>
+          </div>
+          <p class="text-xs md:text-sm text-slate-600 mt-1">Cardiology Specialist</p>
+          <p class="text-xs md:text-sm font-medium accent-gold mt-1.5 md:mt-2 flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              +91-9876-543-210
+          </p>
+         </div>
+        </div>
+       </div>
+
+       <!-- Medicine List with Details -->
+       <div class="bg-cream rounded-sm card-shadow p-5 md:p-6 hover:shadow-md transition border border-teal-100">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="text-teal-600 bg-teal-50 p-2 rounded-lg">
+             <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+         </div>
+         <h3 class="text-lg md:text-xl font-bold text-elegant">Current Medicines</h3>
+        </div>
+        <div class="space-y-2">
+         <div class="medicine-card" onclick="openMedicineDetail('aspirinData')">
+          <p class="font-semibold text-elegant text-sm md:text-base">Aspirin 75mg</p>
+          <p class="text-[10px] md:text-xs text-slate-600 mt-0.5">Once daily after breakfast</p>
+          <div class="timing-badge">Morning</div>
+          <p class="text-[10px] md:text-xs text-accent-gold mt-2 flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><path d="M12 8v8"/><path d="m8 12 4-4 4 4"/></svg> Click for details
+          </p>
+         </div>
+         <div class="medicine-card" onclick="openMedicineDetail('metoprololData')">
+          <p class="font-semibold text-elegant text-sm md:text-base">Metoprolol 50mg</p>
+          <p class="text-[10px] md:text-xs text-slate-600 mt-0.5">Twice daily</p>
+          <div class="timing-badge">Morning</div>
+          <div class="timing-badge">Evening</div>
+          <p class="text-[10px] md:text-xs text-accent-gold mt-2 flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><path d="M12 8v8"/><path d="m8 12 4-4 4 4"/></svg> Click for details
+          </p>
+         </div>
+         <div class="medicine-card" onclick="openMedicineDetail('atorvastatinData')">
+          <p class="font-semibold text-elegant text-sm md:text-base">Atorvastatin 20mg</p>
+          <p class="text-[10px] md:text-xs text-slate-600 mt-0.5">Once daily at night</p>
+          <div class="timing-badge">Night</div>
+          <p class="text-[10px] md:text-xs text-accent-gold mt-2 flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><path d="M12 8v8"/><path d="m8 12 4-4 4 4"/></svg> Click for details
+          </p>
+         </div>
+        </div>
+       </div>
+
+       <!-- Operation Details -->
+       <div class="bg-cream rounded-sm card-shadow p-5 md:p-6 hover:shadow-md transition border border-teal-100">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="text-teal-600 bg-teal-50 p-2 rounded-lg">
+             <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+         </div>
+         <h3 class="text-lg md:text-xl font-bold text-elegant">Operation Details</h3>
+        </div>
+        <div class="space-y-3">
+         <div>
+          <span class="record-badge">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+              Completed
+          </span>
+          <p class="font-bold text-elegant text-sm md:text-base mt-1">Angioplasty with Stent</p>
+          <p class="text-[10px] md:text-xs text-slate-600">Date: March 15, 2024</p>
+          <p class="text-xs md:text-sm text-slate-700 mt-1.5 md:mt-2">Successful coronary artery intervention performed by Dr. Raj Kumar</p>
+         </div>
+        </div>
+       </div>
+
+       <!-- Equipment Used -->
+       <div class="bg-cream rounded-sm card-shadow p-5 md:p-6 hover:shadow-md transition border border-teal-100">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="text-teal-600 bg-teal-50 p-2 rounded-lg">
+             <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+         </div>
+         <h3 class="text-lg md:text-xl font-bold text-elegant">Equipment Used</h3>
+        </div>
+        <div class="space-y-2">
+         <div class="medicine-card" onclick="openEquipmentDetail('monitorData')">
+          <p class="font-semibold text-elegant text-sm md:text-base">Cardiac Monitor</p>
+          <p class="text-[10px] md:text-xs text-slate-600 mt-0.5">Heart rate &amp; rhythm monitoring</p>
+          <p class="text-[10px] md:text-xs text-accent-gold mt-2 flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><path d="M12 8v8"/><path d="m8 12 4-4 4 4"/></svg> Click for details
+          </p>
+         </div>
+         <div class="medicine-card" onclick="openEquipmentDetail('ecgData')">
+          <p class="font-semibold text-elegant text-sm md:text-base">ECG Machine</p>
+          <p class="text-[10px] md:text-xs text-slate-600 mt-0.5">Electrocardiogram recording</p>
+          <p class="text-[10px] md:text-xs text-accent-gold mt-2 flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><path d="M12 8v8"/><path d="m8 12 4-4 4 4"/></svg> Click for details
+          </p>
+         </div>
+         <div class="medicine-card" onclick="openEquipmentDetail('ventilatorData')">
+          <p class="font-semibold text-elegant text-sm md:text-base">Ventilator Support</p>
+          <p class="text-[10px] md:text-xs text-slate-600 mt-0.5">Respiratory assistance</p>
+          <p class="text-[10px] md:text-xs text-accent-gold mt-2 flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><path d="M12 8v8"/><path d="m8 12 4-4 4 4"/></svg> Click for details
+          </p>
+         </div>
+        </div>
+       </div>
+
+       <!-- Lab Reports -->
+       <div class="bg-cream rounded-sm card-shadow p-5 md:p-6 hover:shadow-md transition border border-teal-100 lg:col-span-2">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="text-teal-600 bg-teal-50 p-2 rounded-lg">
+             <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v2"/><path d="M15 2v2"/><path d="M12 2v4"/><path d="M10.2 6 5 18a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5.2-12"/><path d="M5.5 16h13"/></svg>
+         </div>
+         <h3 class="text-lg md:text-xl font-bold text-elegant">Lab Reports</h3>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+         <div class="bg-slate-50 p-3 md:p-4 rounded-sm border-l-4 border-emerald-500">
+          <p class="font-bold text-elegant text-sm md:text-base">Blood Test Results</p>
+          <p class="text-[10px] md:text-xs text-slate-600 mt-0.5 mb-2">March 20, 2024 - Normal</p>
+          <button onclick="openVoice('bloodTestDesc')" class="voice-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 md:w-4 md:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              Listen
+          </button>
+         </div>
+         <div class="bg-slate-50 p-3 md:p-4 rounded-sm border-l-4 border-blue-500">
+          <p class="font-bold text-elegant text-sm md:text-base">Cardiac Enzymes</p>
+          <p class="text-[10px] md:text-xs text-slate-600 mt-0.5 mb-2">March 19, 2024 - Within Range</p>
+          <button onclick="openVoice('cardiacEnzymesDesc')" class="voice-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 md:w-4 md:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              Listen
+          </button>
+         </div>
+         <div class="bg-slate-50 p-3 md:p-4 rounded-sm border-l-4 border-purple-500">
+          <p class="font-bold text-elegant text-sm md:text-base">Lipid Panel</p>
+          <p class="text-[10px] md:text-xs text-slate-600 mt-0.5 mb-2">March 18, 2024 - Slightly Elevated</p>
+          <button onclick="openVoice('lipidPanelDesc')" class="voice-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 md:w-4 md:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              Listen
+          </button>
+         </div>
+        </div>
+       </div>
+
+       <!-- Follow-up Instructions -->
+       <div class="bg-cream rounded-sm card-shadow p-5 md:p-6 border border-teal-100 lg:col-span-2">
+        <div class="flex items-center gap-3 mb-4">
+         <div class="text-teal-600 bg-teal-50 p-2 rounded-lg">
+             <svg xmlns="http://www.w3.org/2000/svg" class="icon-lg md:icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1Z"/></svg>
+         </div>
+         <h3 class="text-lg md:text-xl font-bold text-elegant">Follow-up Instructions</h3>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+         <div class="bg-gradient-to-br from-emerald-50 to-teal-50 p-4 md:p-5 rounded-sm border-l-4 border-emerald-500">
+          <p class="font-bold text-emerald-900 mb-3 text-sm md:text-base flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+              Do's
+          </p>
+          <ul class="text-xs md:text-sm text-slate-700 space-y-1.5 md:space-y-2">
+           <li class="flex gap-2 items-start"><span class="text-emerald-500">•</span> Take medicines regularly as prescribed</li>
+           <li class="flex gap-2 items-start"><span class="text-emerald-500">•</span> Light walking for 30 minutes daily</li>
+           <li class="flex gap-2 items-start"><span class="text-emerald-500">•</span> Follow low-salt, low-fat diet</li>
+           <li class="flex gap-2 items-start"><span class="text-emerald-500">•</span> Stay hydrated with 2L water daily</li>
+           <li class="flex gap-2 items-start"><span class="text-emerald-500">•</span> Get 7-8 hours of sleep</li>
+          </ul>
+         </div>
+         <div class="bg-gradient-to-br from-rose-50 to-red-50 p-4 md:p-5 rounded-sm border-l-4 border-rose-500">
+          <p class="font-bold text-rose-900 mb-3 text-sm md:text-base flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+              Don'ts
+          </p>
+          <ul class="text-xs md:text-sm text-slate-700 space-y-1.5 md:space-y-2">
+           <li class="flex gap-2 items-start"><span class="text-rose-500">•</span> Heavy lifting or strenuous exercise</li>
+           <li class="flex gap-2 items-start"><span class="text-rose-500">•</span> Smoking or alcohol consumption</li>
+           <li class="flex gap-2 items-start"><span class="text-rose-500">•</span> High cholesterol foods</li>
+           <li class="flex gap-2 items-start"><span class="text-rose-500">•</span> Stress or emotional strain</li>
+           <li class="flex gap-2 items-start"><span class="text-rose-500">•</span> Extreme temperature exposure</li>
+          </ul>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+
+     <!-- Emergency Quick Access (shown after emergency login) -->
+     <div id="emergencyAccessSection" class="hidden fade-in">
+      <div class="bg-rose-50 rounded-sm card-shadow p-5 md:p-8 mb-4 md:mb-6 border-2 border-rose-300">
+       <div class="flex flex-col md:flex-row items-center gap-3 md:gap-4 mb-2 md:mb-4 text-center md:text-left">
+        <div class="text-rose-600 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 md:w-16 md:h-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div>
+         <h2 class="text-xl md:text-2xl font-bold text-rose-900">EMERGENCY ACCESS - CRITICAL DATA</h2>
+         <p class="text-xs md:text-sm text-rose-800 mt-1">For medical emergency responders only</p>
+        </div>
+       </div>
+      </div>
+
+      <!-- Patient Quick ID -->
+      <div class="bg-cream rounded-sm card-shadow p-5 md:p-6 mb-4 md:mb-6 border border-teal-100">
+       <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+        <div>
+         <h3 class="text-2xl md:text-3xl font-bold text-elegant" id="emergencyPatientName">John Doe</h3>
+         <p class="text-xs md:text-sm text-slate-600 mt-1" id="emergencyPatientAge">Age: 45 | ID: PAT001</p>
+        </div>
+        <div class="flex flex-col items-center md:items-end">
+         <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase mb-1 md:mb-2">Blood Group</p>
+         <div class="blood-group-badge" id="emergencyBloodGroup">O+</div>
+        </div>
+       </div>
+      </div>
+
+      <!-- Allergies Warning -->
+      <div class="grid sm:grid-cols-2 gap-4 md:gap-6 mb-4 md:mb-6">
+       <div id="emergencyAllergyBox">
+        <div class="allergy-warning h-full border-rose-500 bg-rose-50 text-rose-900">
+         <p class="font-bold mb-1 md:mb-2 text-sm md:text-base flex items-center gap-2">
+             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+             ALLERGIES
+         </p>
+         <p class="text-xs md:text-sm font-semibold mt-2">Penicillin &amp; NSAIDs</p>
+         <p class="text-[10px] md:text-xs mt-1 md:mt-2 text-rose-700">Severe reaction: Anaphylaxis risk</p>
+        </div>
+       </div>
+       <!-- Current Operation -->
+       <div id="emergencyOpBox">
+        <div class="current-op-badge h-full border-orange-500 bg-orange-50 text-orange-900">
+         <p class="font-bold mb-1 md:mb-2 text-sm md:text-base flex items-center gap-2">
+             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-orange-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+             CURRENT OPERATION
+         </p>
+         <p class="text-xs md:text-sm font-semibold mt-2">Angioplasty with Stent - ONGOING</p>
+         <p class="text-[10px] md:text-xs mt-1 md:mt-2 text-orange-700">Surgeon: Dr. Raj Kumar</p>
+        </div>
+       </div>
+      </div>
+
+      <!-- Critical Medicines -->
+      <div class="bg-cream rounded-sm card-shadow p-5 md:p-6 mb-4 md:mb-6 border border-teal-100">
+       <h3 class="text-lg md:text-xl font-bold text-elegant mb-3 md:mb-4 flex items-center gap-2">
+           <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+           Current Critical Medicines
+       </h3>
+       <div class="space-y-2 md:space-y-3">
+        <div class="bg-rose-50 p-3 md:p-4 rounded-sm border-l-4 border-rose-500">
+         <p class="font-bold text-rose-900 text-sm md:text-base">Aspirin 75mg</p>
+         <p class="text-[10px] md:text-xs text-slate-700 mt-0.5">MORNING - For heart protection</p>
+        </div>
+        <div class="bg-rose-50 p-3 md:p-4 rounded-sm border-l-4 border-rose-500">
+         <p class="font-bold text-rose-900 text-sm md:text-base">Metoprolol 50mg</p>
+         <p class="text-[10px] md:text-xs text-slate-700 mt-0.5">MORNING &amp; EVENING - For heart rate control</p>
+        </div>
+       </div>
+      </div>
+
+      <!-- Emergency Contact -->
+      <div class="bg-teal-50 border-l-4 border-teal-500 p-5 md:p-6 rounded-sm card-shadow mb-4 md:mb-6">
+       <p class="font-bold text-elegant mb-2 md:mb-3 text-sm md:text-base flex items-center gap-2">
+           <svg xmlns="http://www.w3.org/2000/svg" class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+           Emergency Contacts
+       </p>
+       <div class="space-y-1 md:space-y-2">
+        <p class="text-xs md:text-sm text-slate-700">Primary: Dr. Raj Kumar - +91-9876-543-210</p>
+        <p class="text-xs md:text-sm text-slate-700">Family: Sharma Devi - +91-9123-456-789</p>
+       </div>
+      </div>
+      <button onclick="logout()" class="btn-primary w-full py-3.5 rounded-sm uppercase tracking-wide text-sm md:text-base">Close Emergency Access</button>
+     </div>
+    </div>
+   </main>
+  </div>
+
+  <!-- Medicine Detail Modal -->
+  <div id="medicineModal" class="hidden modal-overlay" onclick="if(event.target.id === 'medicineModal') closeMedicineDetail()">
+   <div class="modal-content">
+    <div class="modal-header relative pr-10">
+     <span id="medicineTitle" class="block truncate">Medicine Details</span>
+     <button class="close-btn" onclick="closeMedicineDetail()">
+         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+     </button>
+    </div>
+    <div class="modal-body">
+     <div id="medicineContent"></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- Equipment Detail Modal -->
+  <div id="equipmentModal" class="hidden modal-overlay" onclick="if(event.target.id === 'equipmentModal') closeEquipmentDetail()">
+   <div class="modal-content">
+    <div class="modal-header relative pr-10">
+     <span id="equipmentTitle" class="block truncate">Equipment Details</span>
+     <button class="close-btn" onclick="closeEquipmentDetail()">
+         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+     </button>
+    </div>
+    <div class="modal-body">
+     <div id="equipmentContent"></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="searchModal" class="hidden modal-overlay" onclick="if(event.target.id === 'searchModal') closeSearch()">
+   <div class="modal-content">
+    <div class="modal-header relative pr-10 flex items-center gap-2">
+     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+     <span class="block truncate">Search Medical Records</span>
+     <button class="close-btn" onclick="closeSearch()">
+         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+     </button>
+    </div>
+    <div class="modal-body">
+     <input type="text" id="searchInput" class="input-field w-full mb-4" placeholder="Search medicines, doctors, conditions..." onkeyup="performSearch(this.value)">
+     <div id="searchResults" class="search-results-container"></div>
+    </div>
+   </div>
+  </div>
+
+  <script>
+    // Configuration
+    const SPLASH_SCREEN_DURATION = 2500; // Time in ms before fading out splash screen
+
+    // Skip splash screen - show login immediately after a brief delay
+    document.addEventListener('DOMContentLoaded', function() {
+      const splashScreen = document.getElementById('splashScreen');
+      const loginSection = document.getElementById('loginSection');
+      
+      if (splashScreen && loginSection) {
+        setTimeout(() => {
+          // Add opacity transition class (defined in tailwind or custom CSS)
+          splashScreen.classList.add('opacity-0');
+          
+          // Wait for transition to finish before hiding and showing login
+          setTimeout(() => {
+            splashScreen.classList.add('hidden');
+            loginSection.classList.remove('hidden');
+          }, 500); // 500ms should match the transition-opacity duration
+        }, SPLASH_SCREEN_DURATION);
+      }
+    });
+
+    // Language translations
+    const translations = {
+      en: {
+        appTitle: "Advanced Medical Portal",
+        tagline: "Secure biometric access to your health data",
+        bloodGroup: "Blood Group",
+        allergies: "ALLERGIES",
+        currentOp: "CURRENT OPERATION",
+        criticalMedicines: "Current Critical Medicines",
+        emergencyContacts: "Emergency Contacts",
+        aspirinPurpose: "For heart protection and blood thinning",
+        metoprololPurpose: "For heart rate control and blood pressure management",
+        atorvastatinPurpose: "For cholesterol reduction",
+        cardiacMonitorPurpose: "Used to continuously monitor heart rate and rhythm during procedure",
+        ecgPurpose: "Records electrical activity of the heart to detect abnormalities",
+        ventilatorPurpose: "Provides artificial respiratory support for patients unable to breathe independently"
+      },
+      hi: {
+        appTitle: "उन्नत चिकित्सा पोर्टल",
+        tagline: "आपके स्वास्थ्य डेटा तक सुरक्षित बायोमेट्रिक पहुंच",
+        bloodGroup: "रक्त समूह",
+        allergies: "एलर्जी",
+        currentOp: "वर्तमान ऑपरेशन",
+        criticalMedicines: "वर्तमान महत्वपूर्ण दवाएं",
+        emergencyContacts: "आपातकालीन संपर्क",
+        aspirinPurpose: "हृदय सुरक्षा और रक्त पतला करने के लिए",
+        metoprololPurpose: "हृदय गति नियंत्रण और रक्तचाप प्रबंधन के लिए",
+        atorvastatinPurpose: "कोलेस्ट्रॉल में कमी के लिए",
+        cardiacMonitorPurpose: "प्रक्रिया के दौरान हृदय गति और लय की निरंतर निगरानी के लिए उपयोग किया जाता है",
+        ecgPurpose: "असामान्यताओं का पता लगाने के लिए हृदय की विद्युत गतिविधि रिकॉर्ड करता है",
+        ventilatorPurpose: "स्वतंत्र रूप से सांस लेने में असमर्थ रोगियों को कृत्रिम श्वसन सहायता प्रदान करता है"
+      },
+      es: {
+        appTitle: "Portal Médico Avanzado",
+        tagline: "Acceso biométrico seguro a tus datos de salud",
+        bloodGroup: "Grupo Sanguíneo",
+        allergies: "ALERGIAS",
+        currentOp: "OPERACIÓN ACTUAL",
+        criticalMedicines: "Medicinas Críticas Actuales",
+        emergencyContacts: "Contactos de Emergencia",
+        aspirinPurpose: "Para protección cardiaca y fluidificación de la sangre",
+        metoprololPurpose: "Para control de la frecuencia cardíaca y manejo de la presión arterial",
+        atorvastatinPurpose: "Para reducción del colesterol",
+        cardiacMonitorPurpose: "Se utiliza para monitorear continuamente la frecuencia cardíaca y el ritmo durante el procedimiento",
+        ecgPurpose: "Registra la actividad eléctrica del corazón para detectar anomalías",
+        ventilatorPurpose: "Proporciona soporte respiratorio artificial para pacientes incapaces de respirar independientemente"
+      },
+      fr: {
+        appTitle: "Portail Médical Avancé",
+        tagline: "Accès biométrique sécurisé à vos données de santé",
+        bloodGroup: "Groupe Sanguin",
+        allergies: "ALLERGIES",
+        currentOp: "OPÉRATION EN COURS",
+        criticalMedicines: "Médicaments Critiques Actuels",
+        emergencyContacts: "Contacts d'Urgence",
+        aspirinPurpose: "Pour la protection cardiaque et l'anticoagulation",
+        metoprololPurpose: "Pour le contrôle de la fréquence cardiaque et la gestion de la tension artérielle",
+        atorvastatinPurpose: "Pour la réduction du cholestérol",
+        cardiacMonitorPurpose: "Utilisé pour surveiller en continu la fréquence cardiaque et le rythme pendant la procédure",
+        ecgPurpose: "Enregistre l'activité électrique du cœur pour détecter les anomalies",
+        ventilatorPurpose: "Fournit un soutien respiratoire artificiel aux patients incapables de respirer indépendamment"
+      }
+    };
+
+    let currentLanguage = 'en';
+    let currentTab = 'standard';
+
+    // Medicine data with more comprehensive list
+    const medicineData = {
+      aspirinData: {
+        name: 'Aspirin 75mg',
+        category: 'Heart Operation',
+        description: {
+          en: 'Aspirin is a nonsteroidal anti-inflammatory drug (NSAID) used for cardiovascular protection. It works by preventing blood clots and reducing inflammation.',
+          hi: 'एस्पिरिन एक गैर-स्टेरॉयड एंटी-इंफ्लेमेटरी दवा है जो हृदय संरक्षण के लिए उपयोग की जाती है।',
+          es: 'La aspirina es un fármaco antiinflamatorio no esteroide utilizado para la protección cardiovascular.',
+          fr: 'L\'aspirine est un anti-inflammatoire non stéroïdien utilisé pour la protection cardiovasculaire.'
+        },
+        purpose: 'For heart protection and blood thinning',
+        timing: ['Morning'],
+        doctor: 'Dr. Raj Kumar',
+        dosage: '75mg',
+        sideEffects: { en: 'Stomach discomfort, bleeding risk', hi: 'पेट में बेचैनी', es: 'Malestar estomacal', fr: 'Malaise gastrique' }
+      },
+      metoprololData: {
+        name: 'Metoprolol 50mg',
+        category: 'Heart Operation',
+        description: { en: 'Beta-blocker for heart rate control', hi: 'दिल की दर नियंत्रण के लिए', es: 'Bloqueador beta', fr: 'Bêta-bloquant' },
+        purpose: 'For heart rate control and blood pressure management',
+        timing: ['Morning', 'Evening'],
+        doctor: 'Dr. Raj Kumar',
+        dosage: '50mg',
+        sideEffects: { en: 'Fatigue, dizziness', hi: 'थकान, चक्कर आना', es: 'Fatiga, mareos', fr: 'Fatigue, vertiges' }
+      },
+      atorvastatinData: {
+        name: 'Atorvastatin 20mg',
+        category: 'Cholesterol',
+        description: { en: 'Statin for cholesterol reduction', hi: 'कोलेस्ट्रॉल में कमी के लिए', es: 'Estatina para reducción de colesterol', fr: 'Statine pour réduction du cholestérol' },
+        purpose: 'For cholesterol reduction',
+        timing: ['Night'],
+        doctor: 'Dr. Raj Kumar',
+        dosage: '20mg',
+        sideEffects: { en: 'Muscle pain, digestive issues', hi: 'मांसपेशियों में दर्द', es: 'Dolor muscular', fr: 'Douleurs musculaires' }
+      },
+      lisinoprilData: {
+        name: 'Lisinopril 10mg',
+        category: 'Blood Pressure',
+        description: { en: 'ACE inhibitor for blood pressure control', hi: 'रक्तचाप नियंत्रण के लिए', es: 'Inhibidor de ACE', fr: 'Inhibiteur de l\'ECA' },
+        purpose: 'For blood pressure management',
+        timing: ['Morning'],
+        doctor: 'Dr. Priya Singh',
+        dosage: '10mg',
+        sideEffects: { en: 'Dry cough, dizziness', hi: 'सूखी खांसी', es: 'Tos seca', fr: 'Toux sèche' }
+      },
+      amlodipineData: {
+        name: 'Amlodipine 5mg',
+        category: 'Heart Operation',
+        description: { en: 'Calcium channel blocker for heart', hi: 'दिल के लिए कैल्शियम चैनल ब्लॉकर', es: 'Bloqueador de canales de calcio', fr: 'Bloqueur des canaux calciques' },
+        purpose: 'For heart rate and blood pressure control',
+        timing: ['Evening'],
+        doctor: 'Dr. Raj Kumar',
+        dosage: '5mg',
+        sideEffects: { en: 'Swollen ankles, headache', hi: 'टखनों में सूजन', es: 'Hinchazón de tobillos', fr: 'Gonflement des chevilles' }
+      },
+      warfarinData: {
+        name: 'Warfarin 5mg',
+        category: 'Blood Thinner',
+        description: { en: 'Anticoagulant for blood clot prevention', hi: 'रक्त थक्के से रोकथाम', es: 'Anticoagulante', fr: 'Anticoagulant' },
+        purpose: 'For blood clot prevention',
+        timing: ['Evening'],
+        doctor: 'Dr. Raj Kumar',
+        dosage: '5mg',
+        sideEffects: { en: 'Bleeding risk, bruising', hi: 'रक्तस्राव का जोखिम', es: 'Riesgo de sangrado', fr: 'Risque de saignement' }
+      },
+      furosemideData: {
+        name: 'Furosemide 40mg',
+        category: 'Diuretic',
+        description: { en: 'Diuretic for fluid removal', hi: 'द्रव हटाने के लिए', es: 'Diurético', fr: 'Diurétique' },
+        purpose: 'For excess fluid removal after surgery',
+        timing: ['Morning'],
+        doctor: 'Dr. Priya Singh',
+        dosage: '40mg',
+        sideEffects: { en: 'Electrolyte imbalance, dizziness', hi: 'इलेक्ट्रोलाइट असंतुलन', es: 'Desequilibrio electrolítico', fr: 'Déséquilibre électrolytique' }
+      },
+      potassiumData: {
+        name: 'Potassium Supplement 20mEq',
+        category: 'Supplement',
+        description: { en: 'Potassium replacement after surgery', hi: 'सर्जरी के बाद पोटेशियम', es: 'Suplemento de potasio', fr: 'Supplément de potassium' },
+        purpose: 'For potassium level restoration',
+        timing: ['Morning', 'Evening'],
+        doctor: 'Dr. Raj Kumar',
+        dosage: '20mEq',
+        sideEffects: { en: 'Nausea, stomach upset', hi: 'मतली', es: 'Náuseas', fr: 'Nausées' }
+      },
+      nitroglycerineData: {
+        name: 'Nitroglycerin Spray',
+        category: 'Emergency',
+        description: { en: 'Emergency relief for chest pain', hi: 'सीने के दर्द के लिए', es: 'Nitroglicerina', fr: 'Nitroglycérine' },
+        purpose: 'For emergency chest pain relief',
+        timing: ['As needed'],
+        doctor: 'Dr. Raj Kumar',
+        dosage: '0.3mg spray',
+        sideEffects: { en: 'Headache, dizziness', hi: 'सिरदर्द', es: 'Dolor de cabeza', fr: 'Mal de tête' }
+      }
+    };
+
+    // Equipment data with more items
+    const equipmentData = {
+      monitorData: {
+        name: 'Cardiac Monitor',
+        category: 'Heart Operation',
+        description: {
+          en: 'A cardiac monitor continuously tracks your heart\'s electrical activity, heart rate, and rhythm. It alerts medical staff to any abnormalities.',
+          hi: 'कार्डिएक मॉनिटर आपके दिल की विद्युत गतिविधि, हृदय गति और लय को लगातार ट्रैक करता है।',
+          es: 'Un monitor cardíaco rastrea continuamente la actividad eléctrica de su corazón.',
+          fr: 'Un moniteur cardiaque suit continuellement l\'activité électrique de votre cœur.'
+        },
+        purpose: 'Continuous heart monitoring during procedure',
+        usage: 'Throughout hospitalization',
+        manufacturer: 'Philips Medical'
+      },
+      ecgData: {
+        name: 'ECG Machine',
+        category: 'Diagnostic',
+        description: { en: 'Records electrical signals from your heart', hi: 'दिल से विद्युत संकेत रिकॉर्ड करता है', es: 'Registra señales eléctricas del corazón', fr: 'Enregistre les signaux électriques du cœur' },
+        purpose: 'Diagnostic heart rhythm recording',
+        usage: 'Pre and post-operative assessment',
+        manufacturer: 'GE Healthcare'
+      },
+      ventilatorData: {
+        name: 'Ventilator Support',
+        category: 'Respiratory',
+        description: { en: 'Helps you breathe when unable to breathe independently', hi: 'जब आप स्वतंत्र रूप से सांस नहीं ले सकते', es: 'Lo ayuda a respirar cuando no puede hacerlo', fr: 'Vous aide à respirer quand vous ne pouvez pas le faire' },
+        purpose: 'Respiratory support during and after procedure',
+        usage: 'As needed during recovery',
+        manufacturer: 'Siemens Medical Solutions'
+      },
+      defibrillatorData: {
+        name: 'Defibrillator',
+        category: 'Emergency Equipment',
+        description: { en: 'Electric shock device for abnormal heart rhythm', hi: 'असामान्य हृदय लय के लिए', es: 'Dispositivo de descarga eléctrica', fr: 'Dispositif de choc électrique' },
+        purpose: 'Emergency restoration of normal heart rhythm',
+        usage: 'Emergency use only',
+        manufacturer: 'Medtronic'
+      },
+      infusionPumpData: {
+        name: 'Infusion Pump',
+        category: 'Drug Delivery',
+        description: { en: 'Precise medication and fluid delivery', hi: 'दवा और द्रव वितरण', es: 'Administración precisa de medicamentos', fr: 'Administration précise de médicaments' },
+        purpose: 'Accurate medication administration',
+        usage: 'During and after hospitalization',
+        manufacturer: 'Baxter Healthcare'
+      },
+      bloodPressureMonitorData: {
+        name: 'Blood Pressure Monitor',
+        category: 'Vital Signs',
+        description: { en: 'Measures arterial and venous pressure', hi: 'धमनी और शिरा दबाव को मापता है', es: 'Mide la presión arterial y venosa', fr: 'Mesure la pression artérielle et veineuse' },
+        purpose: 'Continuous blood pressure monitoring',
+        usage: 'Throughout hospitalization',
+        manufacturer: 'Spacelabs Healthcare'
+      },
+      pulseOximetryData: {
+        name: 'Pulse Oximeter',
+        category: 'Vital Signs',
+        description: { en: 'Measures blood oxygen saturation', hi: 'रक्त में ऑक्सीजन की मात्रा मापता है', es: 'Mide la saturación de oxígeno en sangre', fr: 'Mesure la saturation en oxygène du sang' },
+        purpose: 'Monitor oxygen levels in blood',
+        usage: 'Throughout recovery period',
+        manufacturer: 'Nonin Medical'
+      },
+      catheterData: {
+        name: 'Central Venous Catheter',
+        category: 'Vascular Access',
+        description: { en: 'Catheter for medication and blood sampling', hi: 'दवा और रक्त नमूने के लिए', es: 'Catéter para medicamentos y muestras de sangre', fr: 'Cathéter pour médicaments et prélèvements sanguins' },
+        purpose: 'Reliable venous access for medications',
+        usage: 'During and after surgery',
+        manufacturer: 'Medtronic Arrow'
+      }
+    };
+
+    function switchTab(tab) {
+      currentTab = tab;
+      
+      // Update tab styling
+      document.querySelectorAll('[id^="tab"]').forEach(btn => {
+        btn.style.borderColor = '#99f6e4';
+        btn.style.backgroundColor = '#ffffff';
+      });
+      document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).style.borderColor = '#14b8a6';
+      document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).style.backgroundColor = '#ccfbf1';
+
+      // Update tab content visibility
+      document.querySelectorAll('[id$="Tab"]').forEach(content => {
+        content.classList.add('hidden');
+      });
+      document.getElementById(tab + 'Tab').classList.remove('hidden');
+    }
+
+    function authenticateBiometric() {
+      const scanner = document.getElementById('bioScanner');
+      scanner.classList.add('scanning');
+      
+      setTimeout(() => {
+        scanner.classList.remove('scanning');
+        document.getElementById('bioSubmitBtn').style.display = 'block';
+      }, 2000);
+    }
+
+    function completeBioAuth() {
+      const hospital = document.getElementById('hospitalNameBio').value;
+      if (hospital) {
+        accessRecords(hospital, 'PAT001');
+      }
+    }
+
+    // Standard login
+    document.getElementById('loginForm')?.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const hospital = document.getElementById('hospitalName').value.trim();
+      const patientId = document.getElementById('patientId').value.trim();
+      const password = document.getElementById('password').value.trim();
+      
+      if (hospitalDatabase[hospital] && patientId === 'PAT001' && password === 'demo123') {
+        // Show biometric verification section
+        showBiometricVerification(hospital, patientId);
+      } else {
+        document.getElementById('errorMessage').textContent = 'Invalid credentials!';
+        document.getElementById('errorMessage').classList.remove('hidden');
+      }
+    });
+
+    // Show biometric verification
+    function showBiometricVerification(hospital, patientId) {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('biometricVerificationSection').classList.remove('hidden');
+      
+      // Populate patient details
+      document.getElementById('detailsFullName').value = 'John Doe';
+      document.getElementById('detailsDOB').value = '15/05/1979';
+      document.getElementById('detailsPatientId').value = patientId;
+      document.getElementById('detailsEmail').value = 'john.doe@email.com';
+      document.getElementById('detailsPhone').value = '9876543210';
+      
+      // Store for later use
+      window.currentHospital = hospital;
+      window.currentPatientId = patientId;
+      window.currentEmail = 'john.doe@email.com';
+      
+      window.scrollTo(0, 0);
+    }
+
+    // Fingerprint verification
+    let fingerprintAttempts = 0;
+    const maxFingerprintAttempts = 3;
+
+    function verifyFingerprint() {
+      const scanner = document.getElementById('fingerprintScanner');
+      const status = document.getElementById('verificationStatus');
+      const attemptCounter = document.getElementById('attemptCounter');
+      
+      scanner.classList.add('scanning');
+      attemptCounter.textContent = 'Scanning fingerprint...';
+      
+      // Simulate fingerprint scan with 50/50 success rate (demo)
+      setTimeout(() => {
+        fingerprintAttempts++;
+        const isSuccessful = Math.random() > 0.3; // 70% success rate for better UX
+        
+        scanner.classList.remove('scanning');
+        
+        if (isSuccessful) {
+          scanner.classList.add('verified');
+          status.classList.remove('hidden');
+          attemptCounter.textContent = 'Verified successfully!';
+        } else {
+          scanner.classList.add('failed');
+          attemptCounter.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg> Fingerprint not recognized (${fingerprintAttempts}/${maxFingerprintAttempts}) attempts`;
+          
+          if (fingerprintAttempts >= maxFingerprintAttempts) {
+            attemptCounter.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg> Maximum attempts exceeded. Please try again later.';
+            scanner.style.pointerEvents = 'none';
+            scanner.style.opacity = '0.5';
+          } else {
+            setTimeout(() => {
+              scanner.classList.remove('failed');
+              attemptCounter.textContent = 'Try again';
+            }, 2000);
+          }
+        }
+      }, 2500);
+    }
+
+    function proceedToOTP() {
+      document.getElementById('biometricVerificationSection').classList.add('hidden');
+      document.getElementById('otpVerificationSection').classList.remove('hidden');
+      
+      // Mask email for display
+      const email = window.currentEmail;
+      const maskedEmail = email.split('@')[0].substring(0, 4) + '****@' + email.split('@')[1];
+      document.getElementById('otpEmailDisplay').textContent = maskedEmail;
+      
+      // Focus on first OTP input
+      document.getElementById('otp1').focus();
+      window.scrollTo(0, 0);
+    }
+
+    function moveToNext(current, nextId) {
+      const value = current.value;
+      
+      // Only allow digits
+      if (!/^\d*$/.test(value)) {
+        current.value = '';
+        return;
+      }
+      
+      if (value.length > 1) {
+        current.value = value.charAt(0);
+      }
+      
+      // Move to next input if value entered
+      if (value && nextId) {
+        document.getElementById(nextId).focus();
+      }
+    }
+
+    function verifyOTP(e) {
+      e.preventDefault();
+      
+      const otp = 
+        document.getElementById('otp1').value +
+        document.getElementById('otp2').value +
+        document.getElementById('otp3').value +
+        document.getElementById('otp4').value +
+        document.getElementById('otp5').value +
+        document.getElementById('otp6').value;
+      
+      const otpError = document.getElementById('otpError');
+      const errorIcon = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
+      
+      if (otp.length !== 6) {
+        otpError.innerHTML = errorIcon + ' Please enter all 6 digits';
+        otpError.classList.remove('hidden');
+        return;
+      }
+      
+      // Demo: Accept OTP 123456
+      if (otp === '123456') {
+        accessRecords(window.currentHospital, window.currentPatientId);
+      } else {
+        otpError.innerHTML = errorIcon + ' Invalid OTP. Try 123456 for demo.';
+        otpError.classList.remove('hidden');
+        
+        // Clear inputs
+        document.getElementById('otp1').value = '';
+        document.getElementById('otp2').value = '';
+        document.getElementById('otp3').value = '';
+        document.getElementById('otp4').value = '';
+        document.getElementById('otp5').value = '';
+        document.getElementById('otp6').value = '';
+        document.getElementById('otp1').focus();
+      }
+    }
+
+    function resendOTP() {
+      const otpError = document.getElementById('otpError');
+      otpError.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> OTP resent to your email. Use 123456 for demo.';
+      otpError.classList.remove('hidden');
+      otpError.style.backgroundColor = '#f0fdf4';
+      otpError.style.borderColor = '#10b981';
+      otpError.style.color = '#10b981';
+      
+      setTimeout(() => {
+        otpError.style.backgroundColor = '';
+        otpError.style.borderColor = '';
+        otpError.style.color = '';
+        otpError.classList.add('hidden');
+      }, 4000);
+    }
+
+    // Standard login
+    document.getElementById('emergencyForm')?.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const emergencyId = document.getElementById('emergencyPatientId').value;
+      
+      if (emergencyId === '9876543210' || emergencyId === 'PAT001') {
+        showEmergencyAccess();
+      }
+    });
+
+    const hospitalDatabase = {
+      "City Hospital": { patientId: "PAT001", password: "demo123" },
+      "Apollo Hospital": { patientId: "APL2024", password: "apollo123" },
+      "Max Healthcare": { patientId: "MAX5001", password: "max@2024" },
+      "Fortis Hospital": { patientId: "FRT3001", password: "fortis456" },
+      "Manipal Hospital": { patientId: "MAN4001", password: "manipal789" }
+    };
+
+    function accessRecords(hospital, patientId) {
+      document.getElementById('otpVerificationSection').classList.add('hidden');
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('recordsSection').classList.remove('hidden');
+      document.getElementById('patientName').textContent = 'John Doe';
+      document.getElementById('hospitalInfo').textContent = `Hospital: ${hospital}`;
+    }
+
+    function showEmergencyAccess() {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('emergencyAccessSection').classList.remove('hidden');
+    }
+
+    function openMedicineDetail(medicineKey) {
+      const med = medicineData[medicineKey];
+      const lang = currentLanguage;
+      const content = `
+        <div class="space-y-4">
+          <div>
+            <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase">Medicine</p>
+            <p class="text-xl md:text-2xl font-bold text-elegant">${med.name}</p>
+          </div>
+          <div class="ornamental-divider opacity-30" style="margin: 1rem 0;"></div>
+          <div>
+            <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase mb-1 md:mb-2">Description</p>
+            <p class="text-xs md:text-sm text-slate-700 leading-relaxed">${med.description[lang]}</p>
+            <button class="voice-btn mt-3" onclick="speakMedicineDescription('${medicineKey}')">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 md:w-4 md:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                Listen Description
+            </button>
+          </div>
+          <div>
+            <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase">Purpose</p>
+            <p class="text-xs md:text-sm font-semibold text-elegant mt-1">${med.purpose}</p>
+          </div>
+          <div>
+            <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase">Timing</p>
+            <div class="mt-1 md:mt-2 flex flex-wrap gap-1">${med.timing.map(t => `<span class="timing-badge m-0">${t}</span>`).join('')}</div>
+          </div>
+          <div>
+            <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase">Recommended by</p>
+            <p class="text-xs md:text-sm font-semibold text-elegant mt-1">${med.doctor}</p>
+          </div>
+          <div>
+            <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase">Dosage</p>
+            <p class="text-xs md:text-sm font-semibold text-elegant mt-1">${med.dosage}</p>
+          </div>
+          <div class="bg-red-50 border-l-4 border-red-500 p-3 md:p-4 rounded-sm">
+            <p class="text-[10px] md:text-xs font-medium text-red-900 uppercase mb-1 md:mb-2 flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                Possible Side Effects
+            </p>
+            <p class="text-xs md:text-sm text-red-800">${med.sideEffects[lang]}</p>
+          </div>
+          <div class="ornamental-divider opacity-30" style="margin: 1rem 0;"></div>
+          <div class="bg-gradient-to-r from-teal-50 to-emerald-50 border-2 border-teal-300 p-3 md:p-4 rounded-sm">
+            <p class="text-[10px] md:text-xs font-medium text-teal-900 uppercase mb-2 md:mb-3 flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                Purchase Medicine
+            </p>
+            <div class="space-y-3">
+              <div class="bg-white p-3 md:p-4 rounded-sm border border-teal-200">
+                <p class="text-[10px] md:text-xs text-slate-600 font-medium mb-1">Price per Unit</p>
+                <p class="text-lg md:text-xl font-bold text-teal-700">₹ 299 <span class="text-[10px] md:text-xs text-slate-500 font-normal">per strip</span></p>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <label class="block text-[10px] md:text-xs font-medium text-slate-700">Quantity</label>
+                <div class="flex gap-2 w-full sm:w-auto">
+                  <button type="button" onclick="decreaseQty()" class="px-4 py-2 bg-slate-200 rounded hover:bg-slate-300 font-bold flex-1 sm:flex-none">−</button>
+                  <input type="number" id="medicineQty" value="1" min="1" max="10" class="w-16 sm:flex-1 border-2 border-teal-300 rounded px-2 py-2 text-center font-bold" onchange="updateMedicinePrice()">
+                  <button type="button" onclick="increaseQty()" class="px-4 py-2 bg-slate-200 rounded hover:bg-slate-300 font-bold flex-1 sm:flex-none">+</button>
+                </div>
+              </div>
+              <div class="bg-teal-50 p-3 md:p-4 rounded-sm border border-teal-200">
+                <p class="text-[10px] md:text-xs text-slate-600 mb-1">Total Amount</p>
+                <p class="text-xl md:text-2xl font-bold text-teal-700" id="totalAmount">₹ 299</p>
+              </div>
+              <button type="button" onclick="proceedToPayment('${medicineKey}', '${med.name}')" class="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white py-3.5 md:py-3 rounded-sm font-bold uppercase tracking-wide transition transform hover:scale-105 text-sm md:text-base flex justify-center items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                Order Now
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('medicineContent').innerHTML = content;
+      document.getElementById('medicineTitle').textContent = med.name;
+      document.getElementById('medicineModal').classList.remove('hidden');
+    }
+
+    function decreaseQty() {
+      const qtyInput = document.getElementById('medicineQty');
+      if (qtyInput.value > 1) {
+        qtyInput.value = parseInt(qtyInput.value) - 1;
+        updateMedicinePrice();
+      }
+    }
+
+    function increaseQty() {
+      const qtyInput = document.getElementById('medicineQty');
+      if (qtyInput.value < 10) {
+        qtyInput.value = parseInt(qtyInput.value) + 1;
+        updateMedicinePrice();
+      }
+    }
+
+    function updateMedicinePrice() {
+      const qty = parseInt(document.getElementById('medicineQty').value) || 1;
+      const price = 299 * qty;
+      document.getElementById('totalAmount').textContent = '₹ ' + price.toLocaleString();
+    }
+
+    function proceedToPayment(medicineKey, medicineName) {
+      const qty = parseInt(document.getElementById('medicineQty').value) || 1;
+      const totalAmount = 299 * qty;
+      
+      // Store payment details
+      window.paymentData = {
+        medicineKey: medicineKey,
+        medicineName: medicineName,
+        quantity: qty,
+        totalAmount: totalAmount
+      };
+      
+      // Show nearby pharmacies and payment options
+      showNearbyPharmaciesAndPayment(medicineName, totalAmount);
+    }
+
+    function showNearbyPharmaciesAndPayment(medicineName, totalAmount) {
+      closeMedicineDetail();
+      
+      // Create and show pharmacy/payment modal
+      const modal = document.createElement('div');
+      modal.id = 'pharmacyPaymentModal';
+      modal.className = 'modal-overlay';
+      modal.onclick = (e) => { if(e.target.id === 'pharmacyPaymentModal') closePharmacyModal(); };
+      
+      const nearbyPharmacies = [
+        { name: 'HealthCare Plus Pharmacy', distance: '0.8 km', location: 'Rajouri Garden', rating: 4.8 },
+        { name: 'MedPlus Chemist', distance: '2.3 km', location: 'Patel Nagar', rating: 4.6 },
+        { name: 'Apollo Pharmacy', distance: '3.5 km', location: 'Sector 9', rating: 4.9 },
+        { name: 'Wellness Drugstore', distance: '5.2 km', location: 'Green Park', rating: 4.5 },
+        { name: 'Care Pharmacy Hub', distance: '6.8 km', location: 'South Extension', rating: 4.7 },
+        { name: 'FastMeds Pharmacy', distance: '8.1 km', location: 'Lodi Road', rating: 4.4 },
+        { name: 'City Care Chemist', distance: '9.5 km', location: 'Connaught Place', rating: 4.8 },
+        { name: 'District Pharmacy', distance: '12.3 km', location: 'Khan Market', rating: 4.6 },
+        { name: 'Health Station', distance: 'More than 15 km', location: 'Outside Area', rating: 4.5, disabled: true }
+      ];
+      
+      const pharmacyHTML = `
+        <div class="modal-content max-w-2xl">
+          <div class="modal-header relative pr-10">
+            <span class="block truncate flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                Select Pharmacy & Payment
+            </span>
+            <button class="close-btn" onclick="closePharmacyModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="bg-gradient-to-r from-teal-50 to-emerald-50 p-3 md:p-4 rounded-sm mb-4 md:mb-6 border border-teal-200">
+              <p class="text-xs md:text-sm text-slate-700"><strong>Medicine:</strong> ${medicineName}</p>
+              <p class="text-base md:text-lg font-bold text-teal-700 mt-1.5 md:mt-2">Total Amount: ₹ ${totalAmount.toLocaleString()}</p>
+            </div>
+            
+            <div class="mb-4 md:mb-6">
+              <h3 class="text-base md:text-lg font-bold text-elegant mb-3 md:mb-4">📍 Nearby Pharmacies (Within 15km)</h3>
+              <div class="space-y-2 max-h-[40vh] md:max-h-64 overflow-y-auto pr-2">
+                ${nearbyPharmacies.slice(0, 8).map((pharmacy, idx) => `
+                  <div class="bg-gradient-to-r from-white to-teal-50 p-3 md:p-4 rounded-sm border-2 border-teal-200 hover:border-teal-400 transition cursor-pointer" onclick="selectPharmacy('${pharmacy.name}', ${totalAmount})">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                      <div>
+                        <p class="font-bold text-elegant text-sm md:text-base">${pharmacy.name}</p>
+                        <p class="text-[10px] md:text-xs text-slate-600 mt-0.5">📍 ${pharmacy.location}</p>
+                        <p class="text-[10px] md:text-xs text-teal-700 font-medium mt-1">⭐ ${pharmacy.rating} • ${pharmacy.distance}</p>
+                      </div>
+                      <button class="btn-primary px-4 py-2 rounded text-xs md:text-sm uppercase w-full sm:w-auto mt-2 sm:mt-0">Select</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <p class="text-[10px] md:text-xs text-slate-600 mt-3 text-center italic">Showing pharmacies within 1-15km radius</p>
+            </div>
+            
+            <div class="ornamental-divider opacity-30"></div>
+            
+            <div class="mb-2">
+              <h3 class="text-base md:text-lg font-bold text-elegant mb-3 md:mb-4">💳 Payment Method</h3>
+              <div class="space-y-3">
+                <div class="bg-gradient-to-r from-teal-50 to-emerald-50 p-3 md:p-4 rounded-sm border-2 border-teal-300 cursor-pointer hover:border-teal-500 transition" onclick="initiateUPIPayment(${totalAmount}, '${medicineName}')">
+                  <div class="flex flex-col sm:flex-row items-center sm:justify-between gap-3 text-center sm:text-left">
+                    <div class="flex items-center gap-3">
+                      <div class="text-teal-600 shrink-0">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                      </div>
+                      <div>
+                        <p class="font-bold text-teal-900 text-sm md:text-base">UPI Payment</p>
+                        <p class="text-[10px] md:text-xs text-slate-600">Google Pay, PhonePe, Paytm</p>
+                      </div>
+                    </div>
+                    <button class="btn-primary px-4 py-2.5 sm:py-2 rounded text-xs md:text-sm uppercase w-full sm:w-auto shrink-0">Pay Now</button>
+                  </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-emerald-50 to-teal-50 p-3 md:p-4 rounded-sm border-2 border-emerald-300 cursor-pointer hover:border-emerald-500 transition" onclick="initiateCardPayment(${totalAmount}, '${medicineName}')">
+                  <div class="flex flex-col sm:flex-row items-center sm:justify-between gap-3 text-center sm:text-left">
+                    <div class="flex items-center gap-3">
+                      <div class="text-emerald-600 shrink-0">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                      </div>
+                      <div>
+                        <p class="font-bold text-emerald-900 text-sm md:text-base">Card Payment</p>
+                        <p class="text-[10px] md:text-xs text-slate-600">Debit/Credit Card</p>
+                      </div>
+                    </div>
+                    <button class="btn-primary px-4 py-2.5 sm:py-2 rounded text-xs md:text-sm uppercase bg-emerald-600 hover:bg-emerald-700 border-emerald-600 w-full sm:w-auto shrink-0">Pay Now</button>
+                  </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-slate-50 to-gray-100 p-3 md:p-4 rounded-sm border-2 border-slate-300 cursor-pointer hover:border-slate-500 transition" onclick="initiateWalletPayment(${totalAmount}, '${medicineName}')">
+                  <div class="flex flex-col sm:flex-row items-center sm:justify-between gap-3 text-center sm:text-left">
+                    <div class="flex items-center gap-3">
+                      <div class="text-slate-600 shrink-0">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg>
+                      </div>
+                      <div>
+                        <p class="font-bold text-slate-900 text-sm md:text-base">Wallet/Bank Transfer</p>
+                        <p class="text-[10px] md:text-xs text-slate-600">Direct bank transfer</p>
+                      </div>
+                    </div>
+                    <button class="btn-primary px-4 py-2.5 sm:py-2 rounded text-xs md:text-sm uppercase bg-slate-600 hover:bg-slate-700 border-slate-600 w-full sm:w-auto shrink-0">Pay Now</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      modal.innerHTML = pharmacyHTML;
+      document.body.appendChild(modal);
+    }
+
+    function selectPharmacy(pharmacyName, amount) {
+      window.selectedPharmacy = pharmacyName;
+      // Payment methods are now available, user can click on payment option
+    }
+
+    function initiateUPIPayment(amount, medicineName) {
+      const upiModal = document.createElement('div');
+      upiModal.id = 'upiPaymentModal';
+      upiModal.className = 'modal-overlay';
+      upiModal.onclick = (e) => { if(e.target.id === 'upiPaymentModal') closeUPIModal(); };
+      
+      const upiHTML = `
+        <div class="modal-content max-w-md">
+          <div class="modal-header relative pr-10">
+            <span class="block truncate flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                UPI Payment
+            </span>
+            <button class="close-btn" onclick="closeUPIModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="text-center mb-6">
+              <div class="flex justify-center mb-3 md:mb-4 text-teal-600">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+              </div>
+              <p class="font-bold text-elegant text-base md:text-lg mb-1 md:mb-2">${medicineName}</p>
+              <p class="text-2xl md:text-3xl font-bold text-teal-700">₹ ${amount.toLocaleString()}</p>
+            </div>
+            
+            <div class="bg-teal-50 p-3 md:p-4 rounded-sm mb-4 md:mb-6 border border-teal-200">
+              <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase mb-3">Available UPI Apps</p>
+              <div class="space-y-2">
+                <button onclick="completePayment('Google Pay', ${amount})" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-3 rounded-sm font-bold transition transform hover:scale-105 text-sm md:text-base">
+                  Google Pay
+                </button>
+                <button onclick="completePayment('PhonePe', ${amount})" class="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white py-3 rounded-sm font-bold transition transform hover:scale-105 text-sm md:text-base">
+                  PhonePe
+                </button>
+                <button onclick="completePayment('Paytm', ${amount})" class="w-full bg-gradient-to-r from-cyan-600 to-cyan-700 hover:from-cyan-700 hover:to-cyan-800 text-white py-3 rounded-sm font-bold transition transform hover:scale-105 text-sm md:text-base">
+                  Paytm
+                </button>
+              </div>
+            </div>
+            
+            <div class="bg-emerald-50 border-l-4 border-emerald-500 p-3 rounded-sm text-[10px] md:text-xs text-emerald-800">
+              <p><strong>Demo Mode:</strong> Click any app to simulate payment. In real app, you'll be redirected to your UPI provider.</p>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      upiModal.innerHTML = upiHTML;
+      document.body.appendChild(upiModal);
+    }
+
+    function initiateCardPayment(amount, medicineName) {
+      alert(`Card Payment:\n\n${medicineName}\nAmount: ₹${amount}\n\nIn production, this would open your payment gateway.`);
+    }
+
+    function initiateWalletPayment(amount, medicineName) {
+      alert(`Bank Transfer:\n\n${medicineName}\nAmount: ₹${amount}\n\nIn production, bank details would be shown here.`);
+    }
+
+    function completePayment(app, amount) {
+      closeUPIModal();
+      closePharmacyModal();
+      
+      const successModal = document.createElement('div');
+      successModal.id = 'successModal';
+      successModal.className = 'modal-overlay';
+      
+      const successHTML = `
+        <div class="modal-content max-w-md">
+          <div class="modal-header bg-gradient-to-r from-emerald-600 to-teal-600 relative pr-10">
+            <span class="block truncate flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+                Payment Successful
+            </span>
+            <button class="close-btn bg-emerald-800 hover:bg-emerald-900" onclick="closeSuccessModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="modal-body text-center">
+            <div class="flex justify-center mb-3 md:mb-4 text-emerald-500 animate-bounce">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+            </div>
+            <p class="text-base md:text-lg font-bold text-emerald-700 mb-4">Payment Processed Successfully!</p>
+            
+            <div class="bg-emerald-50 p-3 md:p-4 rounded-sm mb-4 md:mb-6 border border-emerald-200 space-y-2 text-left text-xs md:text-sm">
+              <div class="flex justify-between items-center border-b border-emerald-100 pb-2">
+                <span class="text-slate-600">Payment App:</span>
+                <span class="font-bold text-emerald-700 text-right">${app}</span>
+              </div>
+              <div class="flex justify-between items-center border-b border-emerald-100 pb-2">
+                <span class="text-slate-600">Amount:</span>
+                <span class="font-bold text-emerald-700 text-right">₹ ${amount.toLocaleString()}</span>
+              </div>
+              <div class="flex justify-between items-center border-b border-emerald-100 pb-2">
+                <span class="text-slate-600">Transaction ID:</span>
+                <span class="font-bold text-emerald-700 text-right break-all ml-4">TXN${Date.now().toString().slice(-8)}</span>
+              </div>
+              <div class="flex justify-between items-center pt-1">
+                <span class="text-slate-600">Status:</span>
+                <span class="font-bold text-emerald-700 text-right flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Confirmed
+                </span>
+              </div>
+            </div>
+            
+            <div class="bg-teal-50 p-3 md:p-4 rounded-sm mb-6 border border-teal-200">
+              <p class="text-[10px] md:text-xs text-slate-600 mb-1.5 md:mb-2">Order Summary</p>
+              <p class="font-bold text-teal-900 text-sm md:text-base">Order will be delivered in 24-48 hours</p>
+              <p class="text-[10px] md:text-xs text-slate-600 mt-1.5 md:mt-2">Pickup available at selected pharmacy</p>
+            </div>
+            
+            <button onclick="closeSuccessModal()" class="w-full btn-primary py-3.5 md:py-3 rounded-sm uppercase font-bold text-sm md:text-base">
+              Continue to Records
+            </button>
+          </div>
+        </div>
+      `;
+      
+      successModal.innerHTML = successHTML;
+      successModal.onclick = (e) => { if(e.target.id === 'successModal') closeSuccessModal(); };
+      document.body.appendChild(successModal);
+    }
+
+    function closePharmacyModal() {
+      const modal = document.getElementById('pharmacyPaymentModal');
+      if (modal) modal.remove();
+    }
+
+    function closeUPIModal() {
+      const modal = document.getElementById('upiPaymentModal');
+      if (modal) modal.remove();
+    }
+
+    function closeSuccessModal() {
+      const modal = document.getElementById('successModal');
+      if (modal) modal.remove();
+    }
+
+    function closeMedicineDetail() {
+      document.getElementById('medicineModal').classList.add('hidden');
+    }
+
+    function openEquipmentDetail(equipmentKey) {
+      const equip = equipmentData[equipmentKey];
+      const lang = currentLanguage;
+      const content = `
+        <div class="space-y-4">
+          <div>
+            <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase">Equipment</p>
+            <p class="text-xl md:text-2xl font-bold text-elegant">${equip.name}</p>
+          </div>
+          <div class="ornamental-divider opacity-30" style="margin: 1rem 0;"></div>
+          <div>
+            <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase mb-1 md:mb-2">Description</p>
+            <p class="text-xs md:text-sm text-slate-700 leading-relaxed">${equip.description[lang]}</p>
+            <button class="voice-btn mt-3" onclick="speakEquipmentDescription('${equipmentKey}')">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 md:w-4 md:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                Listen Description
+            </button>
+          </div>
+          <div>
+            <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase">Purpose</p>
+            <p class="text-xs md:text-sm font-semibold text-elegant mt-1">${equip.purpose}</p>
+          </div>
+          <div>
+            <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase">Usage Period</p>
+            <p class="text-xs md:text-sm font-semibold text-elegant mt-1">${equip.usage}</p>
+          </div>
+          <div>
+            <p class="text-[10px] md:text-xs font-medium text-slate-600 uppercase">Manufacturer</p>
+            <p class="text-xs md:text-sm font-semibold text-elegant mt-1">${equip.manufacturer}</p>
+          </div>
+        </div>
+      `;
+      document.getElementById('equipmentContent').innerHTML = content;
+      document.getElementById('equipmentTitle').textContent = equip.name;
+      document.getElementById('equipmentModal').classList.remove('hidden');
+    }
+
+    function closeEquipmentDetail() {
+      document.getElementById('equipmentModal').classList.add('hidden');
+    }
+
+    function openSearch() {
+      document.getElementById('searchModal').classList.remove('hidden');
+      document.getElementById('searchInput').focus();
+    }
+
+    function closeSearch() {
+      document.getElementById('searchModal').classList.add('hidden');
+    }
+
+    function performSearch(query) {
+      const results = document.getElementById('searchResults');
+      const lowerQuery = query.toLowerCase();
+      let html = '';
+
+      if (query.length < 2) {
+        results.innerHTML = '<p class="text-xs md:text-sm text-slate-600">Type at least 2 characters to search...</p>';
+        return;
+      }
+
+      let hasResults = false;
+
+      // Search medicines by name, category, or purpose
+      Object.entries(medicineData).forEach(([key, med]) => {
+        if (med.name.toLowerCase().includes(lowerQuery) || 
+            med.category.toLowerCase().includes(lowerQuery) || 
+            med.purpose.toLowerCase().includes(lowerQuery)) {
+          html += `
+            <div class="medicine-card" onclick="openMedicineDetail('${key}')">
+              <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 sm:gap-2 mb-1.5 md:mb-2">
+                <p class="font-semibold text-elegant text-sm md:text-base">${med.name}</p>
+                <span class="text-[10px] bg-gradient-to-r from-teal-100 to-emerald-100 text-teal-700 px-2 py-0.5 md:py-1 rounded-full self-start sm:self-auto">${med.category}</span>
+              </div>
+              <p class="text-[10px] md:text-xs text-slate-600">${med.purpose}</p>
+              <p class="text-[10px] md:text-xs text-accent-gold mt-2 flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><path d="M12 8v8"/><path d="m8 12 4-4 4 4"/></svg> 
+                  Click for details
+              </p>
+            </div>
+          `;
+          hasResults = true;
+        }
+      });
+
+      // Search equipment by name, category, or purpose
+      Object.entries(equipmentData).forEach(([key, equip]) => {
+        if (equip.name.toLowerCase().includes(lowerQuery) || 
+            equip.category.toLowerCase().includes(lowerQuery) || 
+            equip.purpose.toLowerCase().includes(lowerQuery)) {
+          html += `
+            <div class="medicine-card" onclick="openEquipmentDetail('${key}')">
+              <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 sm:gap-2 mb-1.5 md:mb-2">
+                <p class="font-semibold text-elegant text-sm md:text-base">${equip.name}</p>
+                <span class="text-[10px] bg-gradient-to-r from-teal-100 to-emerald-100 text-teal-700 px-2 py-0.5 md:py-1 rounded-full self-start sm:self-auto">${equip.category}</span>
+              </div>
+              <p class="text-[10px] md:text-xs text-slate-600">${equip.purpose}</p>
+              <p class="text-[10px] md:text-xs text-accent-gold mt-2 flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/><path d="M12 8v8"/><path d="m8 12 4-4 4 4"/></svg> 
+                  Click for details
+              </p>
+            </div>
+          `;
+          hasResults = true;
+        }
+      });
+
+      if (!hasResults) {
+        html = '<p class="text-xs md:text-sm text-slate-600 text-center py-4 md:py-6">No results found. Try searching by:</p>' +
+               '<ul class="text-[10px] md:text-xs text-slate-600 space-y-1.5 ml-2 md:ml-4">' +
+               '<li>• Medicine name (e.g., "Aspirin", "Metoprolol")</li>' +
+               '<li>• Category (e.g., "Heart Operation", "Blood Pressure", "Diagnostic")</li>' +
+               '<li>• Purpose (e.g., "heart protection", "blood pressure", "monitoring")</li>' +
+               '</ul>';
+      }
+
+      results.innerHTML = html;
+    }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.8;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+        
+        // Set language based on current language selection
+        if (currentLanguage === 'hi') {
+          utterance.lang = 'hi-IN';
+        } else if (currentLanguage === 'es') {
+          utterance.lang = 'es-ES';
+        } else if (currentLanguage === 'fr') {
+          utterance.lang = 'fr-FR';
+        } else {
+          utterance.lang = 'en-US';
+        }
+        
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function speakMedicineDescription(medicineKey) {
+      const med = medicineData[medicineKey];
+      const text = med.description[currentLanguage] || med.description['en'];
+      speakText(text);
+    }
+
+    function speakEquipmentDescription(equipmentKey) {
+      const equip = equipmentData[equipmentKey];
+      const text = equip.description[currentLanguage] || equip.description['en'];
+      speakText(text);
+    }
+
+    function openVoice(descKey) {
+      // Descriptions for voice reading
+      const descriptions = {
+        bloodTestDesc: 'Blood test results are normal. All parameters are within the normal range.',
+        cardiacEnzymesDesc: 'Cardiac enzyme levels are within normal range, indicating good heart function.',
+        lipidPanelDesc: 'Lipid panel shows slightly elevated cholesterol. Continue with current medication.'
+      };
+      
+      speakText(descriptions[descKey] || 'No description available');
+    }
+
+    function logout() {
+      document.getElementById('recordsSection').classList.add('hidden');
+      document.getElementById('emergencyAccessSection').classList.add('hidden');
+      document.getElementById('biometricVerificationSection').classList.add('hidden');
+      document.getElementById('otpVerificationSection').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('loginForm').reset();
+      window.scrollTo(0, 0);
+    }
+
+    // Hospital dropdown
+    const hospitalInput = document.getElementById('hospitalName');
+    const hospitalDropdown = document.getElementById('hospitalDropdown');
+    const hospitalList = Object.keys(hospitalDatabase);
+
+    if (hospitalInput) {
+      hospitalInput.addEventListener('input', function(e) {
+        const value = e.target.value.toLowerCase();
+        hospitalDropdown.innerHTML = '';
+        
+        if (value.length > 0) {
+          const filtered = hospitalList.filter(h => h.toLowerCase().includes(value));
+          if (filtered.length > 0) {
+            hospitalDropdown.classList.remove('hidden');
+            filtered.forEach(hospital => {
+              const div = document.createElement('div');
+              div.className = 'p-3 hover:bg-teal-50 cursor-pointer border-b border-teal-100 last:border-b-0 text-sm md:text-base';
+              div.textContent = hospital;
+              div.onclick = () => {
+                hospitalInput.value = hospital;
+                hospitalDropdown.classList.add('hidden');
+              };
+              hospitalDropdown.appendChild(div);
+            });
+          }
+        }
+      });
+    }
+
+    // Biometric dropdown
+    const hospitalInputBio = document.getElementById('hospitalNameBio');
+    const hospitalDropdownBio = document.getElementById('hospitalDropdownBio');
+
+    if (hospitalInputBio) {
+      hospitalInputBio.addEventListener('input', function(e) {
+        const value = e.target.value.toLowerCase();
+        hospitalDropdownBio.innerHTML = '';
+        
+        if (value.length > 0) {
+          const filtered = hospitalList.filter(h => h.toLowerCase().includes(value));
+          if (filtered.length > 0) {
+            hospitalDropdownBio.classList.remove('hidden');
+            filtered.forEach(hospital => {
+              const div = document.createElement('div');
+              div.className = 'p-3 hover:bg-teal-50 cursor-pointer border-b border-teal-100 last:border-b-0 text-sm md:text-base';
+              div.textContent = hospital;
+              div.onclick = () => {
+                hospitalInputBio.value = hospital;
+                hospitalDropdownBio.classList.add('hidden');
+              };
+              hospitalDropdownBio.appendChild(div);
+            });
+          }
+        }
+      });
+    }
+
+    // Language selector
+    document.getElementById('languageSelect').addEventListener('change', function(e) {
+      currentLanguage = e.target.value;
+    });
+  </script>
+ </body>
+</html>
